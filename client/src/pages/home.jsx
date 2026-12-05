@@ -7,10 +7,16 @@ import {
   Radio,
   ArrowRight,
   ShieldCheck,
-  Zap
+  Sparkles
 } from "lucide-react";
+import { useAuth } from "../context/authcontext";
 
 export default function Home() {
+  const { user } = useAuth();
+  const playPath = user ? "/dashboard" : "/register";
+  const createPath = user ? "/create-room" : "/register";
+  const joinPath = user ? "/join" : "/login";
+
   const features = [
     {
       icon: <Users />,
@@ -48,50 +54,54 @@ export default function Home() {
       <section className="hero">
         <div className="hero-content">
           <div className="hero-tag">
-            <Zap size={15} /> THE ULTIMATE ONLINE TAMBO﻿LA EXPERIENCE
+            <Sparkles size={15} /> YOUR PRIVATE TABLE, READY WHEN YOU ARE
           </div>
 
           <h1>
-            Every Number.
+            Make room for
             <br />
-            Every Moment.
+            a little
             <br />
-            <span>Every Win.</span>
+            <span>good fortune.</span>
           </h1>
 
           <p>
-            Bring your friends together and experience the excitement
-            of Housie. Create a room, invite your people and let the
-            numbers decide!
+            Gather your favorite people for a beautifully simple game
+            night. Create a private room, share the code, and let every
+            number bring you closer to a win.
           </p>
 
           <div className="hero-buttons">
-            <Link to="/register" className="btn-primary">
-              Create a Game <ArrowRight size={18} />
+            <Link to={playPath} className="btn-primary">
+              Play now <ArrowRight size={18} />
             </Link>
 
-            <Link to="/join" className="btn-secondary">
-              Join a Game
+            <Link to={createPath} className="btn-secondary">
+              Create room
+            </Link>
+
+            <Link to={joinPath} className="btn-tertiary">
+              Join room
             </Link>
           </div>
 
           <div className="hero-trust">
             <ShieldCheck size={17} />
-            Real-time multiplayer gaming
+            Private rooms · Live multiplayer · 1–90
           </div>
         </div>
 
         <div className="hero-visual">
           <div className="game-preview">
             <div className="preview-header">
-              <span>LIVE GAME</span>
-              <span className="live-dot">● LIVE</span>
+              <span>TONIGHT’S TABLE</span>
+              <span className="live-dot"><i /> READY TO PLAY</span>
             </div>
 
             <div className="current-number">
-              <small>CURRENT NUMBER</small>
+              <small>JUST CALLED</small>
               <strong>47</strong>
-              <span>Forty Seven</span>
+              <span>Forty-seven</span>
             </div>
 
             <div className="number-grid">
@@ -109,8 +119,8 @@ export default function Home() {
             </div>
 
             <div className="preview-footer">
-              <span>5 Numbers Called</span>
-              <span>85 Remaining</span>
+              <span>05 numbers called</span>
+              <span>85 to go</span>
             </div>
           </div>
         </div>
@@ -154,7 +164,7 @@ export default function Home() {
       <section className="cta-section">
         <h2>Ready to call your first number?</h2>
         <p>Your next Housie game is just one click away.</p>
-        <Link to="/register" className="btn-primary">
+        <Link to={playPath} className="btn-primary">
           Start Playing <ArrowRight size={18} />
         </Link>
       </section>

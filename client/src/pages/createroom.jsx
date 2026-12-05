@@ -20,15 +20,14 @@ export default function CreateRoom() {
 
             navigate(`/lobby/${roomCode}`);
         } catch (err) {
-    console.error("CREATE ROOM ERROR:", err);
-    console.error("SERVER RESPONSE:", err.response?.data);
-
-    setError(
-        err.response?.data?.message ||
-        err.message ||
-        "Unable to create room."
-    );
-}
+            setError(
+                err.response?.data?.message ||
+                err.message ||
+                "Unable to create room."
+            );
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -46,19 +45,20 @@ export default function CreateRoom() {
                     onClick={handleCreateRoom}
                     disabled={loading}
                 >
-                    {loading ? "Creating Room..." : "Create Room"}
+                    {loading && <span className="loading-spinner" aria-hidden="true" />}
+                    {loading ? "Creating room..." : "Create room"}
                 </button>
 
                 {error && (
-                    <p className="join-error">{error}</p>
+                    <p className="join-error" role="alert">{error}</p>
                 )}
 
                 <button
                     className="btn-secondary"
-                    style={{ marginTop: "20px", cursor: "pointer" }}
                     onClick={() => navigate("/join")}
+                    disabled={loading}
                 >
-                    Back
+                    Back to room options
                 </button>
             </div>
         </div>

@@ -16,6 +16,7 @@ import Game from "./pages/game";
 import { AuthProvider } from "./context/authcontext.jsx";
 
 import "./styles/global.css";
+import "./styles/design-system.css";
 
 export default function App() {
     return (

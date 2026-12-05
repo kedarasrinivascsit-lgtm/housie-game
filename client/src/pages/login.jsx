@@ -46,10 +46,11 @@ export default function Login() {
 
                 {error && <div className="auth-error">{error}</div>}
 
-                <label>Email Address</label>
+                <label htmlFor="login-email">Email Address</label>
                 <div className="auth-input">
                     <Mail size={18} />
                     <input
+                        id="login-email"
                         type="email"
                         placeholder="Enter email"
                         value={form.email}
@@ -60,10 +61,11 @@ export default function Login() {
                     />
                 </div>
 
-                <label>Password</label>
+                <label htmlFor="login-password">Password</label>
                 <div className="auth-input">
                     <Lock size={18} />
                     <input
+                        id="login-password"
                         type="password"
                         placeholder="Enter password"
                         value={form.password}
@@ -79,7 +81,8 @@ export default function Login() {
                     className="auth-submit"
                     disabled={loading}
                 >
-                    {loading ? "Logging In..." : "Login"}
+                    {loading && <span className="loading-spinner" aria-hidden="true" />}
+                    {loading ? "Logging in..." : "Login"}
                 </button>
 
                 <p className="auth-switch">

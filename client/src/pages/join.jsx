@@ -62,7 +62,7 @@ function Join() {
     <div className="join-page">
       <div className="join-card">
         <h1>Play Housie</h1>
-        <p>Create a new room or join your friends.</p>
+        <p>Create your own table or join a room your friends have started.</p>
 
         <button
           className="join-create-btn"
@@ -70,13 +70,16 @@ function Join() {
           onClick={handleCreateRoom}
           disabled={loading}
         >
-          {loading ? "Please wait..." : "Create New Room"}
+          {loading && <span className="loading-spinner" aria-hidden="true" />}
+          {loading ? "Creating room..." : "Create a room"}
         </button>
 
         <div className="join-divider">OR</div>
 
         <form onSubmit={handleJoinRoom}>
+          <label htmlFor="room-code">Room code</label>
           <input
+            id="room-code"
             type="text"
             placeholder="Enter Room Code"
             value={roomCode}
@@ -100,11 +103,12 @@ function Join() {
             type="submit"
             disabled={loading || !isValidRoomCode}
           >
-            {loading ? "Joining..." : "Join Room"}
+            {loading && <span className="loading-spinner" aria-hidden="true" />}
+            {loading ? "Joining room..." : "Join room"}
           </button>
         </form>
 
-        {error && <p className="join-error">{error}</p>}
+        {error && <p className="join-error" role="alert">{error}</p>}
       </div>
     </div>
   );

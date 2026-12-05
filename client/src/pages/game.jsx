@@ -1367,6 +1367,7 @@ export default function Game() {
     if (loading) {
         return (
             <div className="game-loading">
+                <span className="loading-spinner" aria-hidden="true" />
                 Loading game...
             </div>
         );

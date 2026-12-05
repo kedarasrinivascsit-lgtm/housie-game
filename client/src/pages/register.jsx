@@ -54,10 +54,11 @@ export default function Register() {
 
                 {error && <div className="auth-error">{error}</div>}
 
-                <label>Username</label>
+                <label htmlFor="register-username">Username</label>
                 <div className="auth-input">
                     <User size={18} />
                     <input
+                        id="register-username"
                         type="text"
                         name="username"
                         placeholder="Enter username"
@@ -69,10 +70,11 @@ export default function Register() {
                     />
                 </div>
 
-                <label>Email Address</label>
+                <label htmlFor="register-email">Email Address</label>
                 <div className="auth-input">
                     <Mail size={18} />
                     <input
+                        id="register-email"
                         type="email"
                         name="email"
                         placeholder="Enter email"
@@ -82,10 +84,11 @@ export default function Register() {
                     />
                 </div>
 
-                <label>Password</label>
+                <label htmlFor="register-password">Password</label>
                 <div className="auth-input">
                     <Lock size={18} />
                     <input
+                        id="register-password"
                         type="password"
                         name="password"
                         placeholder="Minimum 8 characters"
@@ -101,7 +104,8 @@ export default function Register() {
                     className="auth-submit"
                     disabled={loading}
                 >
-                    {loading ? "Creating Account..." : "Create Account"}
+                    {loading && <span className="loading-spinner" aria-hidden="true" />}
+                    {loading ? "Creating account..." : "Create Account"}
                 </button>
 
                 <p className="auth-switch">

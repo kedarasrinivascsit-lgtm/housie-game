@@ -6,9 +6,12 @@ export default function ProtectedRoute({ children }) {
     const { user, loading } = useAuth();
 
     if (loading) {
-        return <div style={{ padding: 40, textAlign: "center" }}>
-            Loading your account...
-        </div>;
+        return (
+            <div className="loading-state">
+                <span className="loading-spinner" aria-hidden="true" />
+                Loading your account...
+            </div>
+        );
     }
 
     return user ? children : <Navigate to="/login" replace />;

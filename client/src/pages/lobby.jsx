@@ -15,6 +15,7 @@ export default function Lobby() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [socketConnected, setSocketConnected] = useState(false);
+    const [copied, setCopied] = useState(false);
 
     const getId = (value) => {
         if (!value) return null;
@@ -134,14 +135,21 @@ export default function Lobby() {
     const handleCopyCode = async () => {
         try {
             await navigator.clipboard.writeText(code);
-            alert("Room code copied!");
+            setCopied(true);
         } catch {
             setError("Unable to copy room code.");
         }
     };
 
     if (loading) {
-        return <div className="lobby-page">Loading room...</div>;
+        return (
+            <div className="lobby-page">
+                <div className="loading-state">
+                    <span className="loading-spinner" aria-hidden="true" />
+                    Loading room...
+                </div>
+            </div>
+        );
     }
 
     if (!room) {
@@ -173,8 +181,9 @@ export default function Lobby() {
                     <h2>{room.roomCode}</h2>
 
                     <button onClick={handleCopyCode}>
-                        Copy Code
+                        {copied ? "Copied" : "Copy code"}
                     </button>
+                    {copied && <span className="copy-confirmation" role="status">Ready to share</span>}
                 </div>
 
                 <div className="lobby-status">
