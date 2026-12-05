@@ -92,6 +92,8 @@ export default function Lobby() {
         return () => {
             mounted = false;
 
+            socket.emit("leave-room", { roomCode: code });
+
             socket.off("connect", handleConnect);
             socket.off("disconnect", handleDisconnect);
             socket.off("room-updated", handleRoomUpdate);

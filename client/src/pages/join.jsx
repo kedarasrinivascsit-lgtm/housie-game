@@ -9,8 +9,8 @@ function Join() {
   const [error, setError] = useState("");
 
   const navigate = useNavigate();
+  const isValidRoomCode = /^[A-Z0-9]{6}$/.test(roomCode);
 
-  // CREATE ROOM
   const handleCreateRoom = async () => {
     try {
       setLoading(true);
@@ -30,29 +30,33 @@ function Join() {
     }
   };
 
-  // JOIN ROOM
-const handleJoinRoom = async (e) => {
+  const handleJoinRoom = async (e) => {
     e.preventDefault();
 
-    try {
-        setLoading(true);
-        setError("");
+    const code = roomCode.trim().toUpperCase();
 
-        const response = await api.post(
-            `/rooms/${roomCode.trim().toUpperCase()}/join`
-        );
-
-        navigate(`/lobby/${response.data.room.roomCode}`);
-
-    } catch (error) {
-        setError(
-            error.response?.data?.message ||
-            "Unable to join room"
-        );
-    } finally {
-        setLoading(false);
+    if (!code) {
+      setError("Please enter a room code.");
+      return;
     }
-};
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await api.post(
+        `/rooms/${code}/join`
+      );
+
+      navigate(`/lobby/${response.data.room.roomCode}`);
+    } catch (error) {
+      setError(
+        error.response?.data?.message || "Unable to join room"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="join-page">
@@ -62,7 +66,8 @@ const handleJoinRoom = async (e) => {
 
         <button
           className="join-create-btn"
-          onClick={() => navigate("/create-room")}
+          type="button"
+          onClick={handleCreateRoom}
           disabled={loading}
         >
           {loading ? "Please wait..." : "Create New Room"}
@@ -75,16 +80,25 @@ const handleJoinRoom = async (e) => {
             type="text"
             placeholder="Enter Room Code"
             value={roomCode}
-            onChange={(e) =>
-              setRoomCode(e.target.value.toUpperCase())
-            }
+            onChange={(e) => {
+              setRoomCode(
+                e.target.value
+                  .toUpperCase()
+                  .replace(/[^A-Z0-9]/g, "")
+                  .slice(0, 6)
+              );
+              setError("");
+            }}
             maxLength={6}
+            pattern="[A-Z0-9]{6}"
+            autoComplete="off"
+            disabled={loading}
           />
 
           <button
             className="join-submit-btn"
             type="submit"
-            disabled={loading}
+            disabled={loading || !isValidRoomCode}
           >
             {loading ? "Joining..." : "Join Room"}
           </button>

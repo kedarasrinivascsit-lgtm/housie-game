@@ -1,8 +1,14 @@
 
 const Room = require("../models/room");
+const crypto = require("crypto");
 
 const generateRoomCode = () => {
-  return Math.random().toString(36).substring(2, 8).toUpperCase();
+  return crypto.randomBytes(4)
+    .readUInt32BE(0)
+    .toString(36)
+    .toUpperCase()
+    .padStart(6, "0")
+    .slice(-6);
 };
 
 // CREATE ROOM

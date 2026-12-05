@@ -480,17 +480,6 @@ socket.on("toggle-mark-number", async ({ roomCode, number }) => {
                 );
             }
 
-            const alreadyClaimed = room.winningClaims.some(
-                claim => claim.category === category
-            );
-
-            if (alreadyClaimed) {
-                return socket.emit(
-                    "claim-error",
-                    "This category has already been claimed"
-                );
-            }
-
             const ticketNumbers = player.ticket
                 .flat()
                 .filter(number => typeof number === "number");
@@ -560,22 +549,40 @@ socket.on("toggle-mark-number", async ({ roomCode, number }) => {
                 claimedAt: new Date()
             };
 
-            room.winningClaims.push(claim);
+            const update = {
+                $push: { winningClaims: claim }
+            };
 
             if (category === "Full House") {
-                room.status = "completed";
+                update.$set = { status: "completed" };
             }
 
-            await room.save();
-            await room.populate("winningClaims.winner", "username");
+            const claimResult = await Room.updateOne(
+                {
+                    _id: room._id,
+                    status: "playing",
+                    "winningClaims.category": { $ne: category }
+                },
+                update
+            );
+
+            if (claimResult.modifiedCount !== 1) {
+                return socket.emit(
+                    "claim-error",
+                    "This category has already been claimed"
+                );
+            }
+
+            const updatedRoom = await Room.findById(room._id)
+                .populate("winningClaims.winner", "username");
 
             io.to(roomCode.toUpperCase()).emit("win-claimed", {
-                roomCode: room.roomCode,
+                roomCode: updatedRoom.roomCode,
                 category,
                 winnerId: String(winner._id),
                 winnerName: winner.username,
                 claimedAt: claim.claimedAt,
-                winningClaims: room.winningClaims.map(winningClaim => ({
+                winningClaims: updatedRoom.winningClaims.map(winningClaim => ({
                     category: winningClaim.category,
                     winner: winningClaim.winner,
                     winnerName:
@@ -597,6 +604,51 @@ socket.on("toggle-mark-number", async ({ roomCode, number }) => {
                 "claim-error",
                 "Unable to verify winning claim"
             );
+        }
+    });
+
+    // PLAYER LEAVES ROOM
+    socket.on("leave-room", async ({ roomCode }) => {
+        try {
+            const code = roomCode?.trim().toUpperCase();
+
+            if (!code) return;
+
+            const room = await Room.findOne({ roomCode: code });
+
+            if (!room) return;
+
+            if (room.status !== "waiting") {
+                socket.leave(code);
+                return;
+            }
+
+            room.players = room.players.filter(
+                (player) => String(player.user) !== socket.userId
+            );
+
+            if (room.players.length === 0) {
+                await Room.deleteOne({ _id: room._id });
+            } else {
+                if (String(room.host) === socket.userId) {
+                    room.host = room.players[0].user;
+                }
+                await room.save();
+            }
+
+            socket.leave(code);
+
+            if (room.players.length > 0) {
+                const updatedRoom = await Room.findById(room._id)
+                    .populate("host", "username")
+                    .populate("players.user", "username");
+
+                io.to(code).emit("room-updated", updatedRoom);
+            } else {
+                io.to(code).emit("room-error", "The room was closed");
+            }
+        } catch (error) {
+            console.error("Leave room error:", error);
         }
     });
 
